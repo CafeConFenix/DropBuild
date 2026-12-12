@@ -54,6 +54,29 @@ def save_json(p, data):
         pass
 
 
+def safe_extract_zip(archive, destination, max_uncompressed=2 * 1024**3, max_entries=100000):
+    """Extract a ZIP only after checking paths, entry count and expanded size."""
+    destination = Path(destination).resolve()
+    total = 0
+    with zipfile.ZipFile(archive) as zf:
+        infos = zf.infolist()
+        if len(infos) > max_entries:
+            raise BuildError(f"El ZIP contiene demasiados archivos ({len(infos)}).")
+        for info in infos:
+            member = PurePosixPath(info.filename.replace("\\\\", "/"))
+            if member.is_absolute() or ".." in member.parts or (member.parts and ":" in member.parts[0]):
+                raise BuildError(f"Ruta no permitida dentro del ZIP: {info.filename}")
+            if ((info.external_attr >> 16) & 0o170000) == 0o120000:
+                raise BuildError(f"El ZIP contiene un enlace simbólico no permitido: {info.filename}")
+            total += info.file_size
+            if total > max_uncompressed:
+                raise BuildError("El ZIP supera el límite de tamaño descomprimido (2 GB).")
+            target = (destination / Path(*member.parts)).resolve()
+            if target != destination and destination not in target.parents:
+                raise BuildError(f"Ruta fuera del destino de extracción: {info.filename}")
+        zf.extractall(destination)
+
+
 def safe_name(s):
     return re.sub(r"[^\w\-. ]", "_", str(s)).strip() or "app"
 
