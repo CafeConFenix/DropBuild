@@ -125,3 +125,34 @@ def test_collect_copies_and_renames(tmp_path):
     ctx.root = root
     out, files, bundle = b.collect(ctx, {"search": [root / "dist"], "maxdepth": 1}, 0)
     assert bundle is None and [f.name for f in files] == ["MyApp.exe"]
+
+
+def test_sync_detects_same_second_same_size_changes(tmp_path):
+    import os
+
+    src = make(tmp_path, "same-second", {"main.py": "one"})
+    work = tmp_path / "work-ns"
+    source = src / "main.py"
+    base = source.stat().st_mtime_ns // 1_000_000_000 * 1_000_000_000
+    os.utime(source, ns=(base + 500_000_000, base + 500_000_000))
+    b.sync(src, work)
+    source.write_text("two")
+    os.utime(source, ns=(base + 600_000_000, base + 600_000_000))
+    b.sync(src, work)
+    assert (work / "main.py").read_text() == "two"
+
+
+def test_safe_extract_rejects_zip_path_traversal(tmp_path):
+    archive = tmp_path / "unsafe.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("../outside.txt", "not allowed")
+    with pytest.raises(b.BuildError, match="Ruta no permitida"):
+        b.safe_extract_zip(archive, tmp_path / "extract")
+
+
+def test_safe_extract_enforces_expanded_size_limit(tmp_path):
+    archive = tmp_path / "large.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("payload.txt", "1234567890")
+    with pytest.raises(b.BuildError, match="límite de tamaño"):
+        b.safe_extract_zip(archive, tmp_path / "extract", max_uncompressed=5)
