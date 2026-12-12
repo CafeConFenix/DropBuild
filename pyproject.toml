@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dropbuild"
+version = "2.0.0"
+description = "Drop a project folder or ZIP, get an .exe or .apk. Installs the missing compilers for you."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["compiler", "build", "exe", "apk", "pyinstaller", "gradle", "drag-and-drop"]
+dependencies = ["tkinterdnd2"]
+
+[project.gui-scripts]
+dropbuild = "dropbuild.gui:main"
+
+[tool.setuptools]
+packages = ["dropbuild"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
