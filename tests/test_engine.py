@@ -156,3 +156,11 @@ def test_safe_extract_enforces_expanded_size_limit(tmp_path):
         zf.writestr("payload.txt", "1234567890")
     with pytest.raises(b.BuildError, match="límite de tamaño"):
         b.safe_extract_zip(archive, tmp_path / "extract", max_uncompressed=5)
+
+
+def test_safe_extract_rejects_windows_style_zip_traversal(tmp_path):
+    archive = tmp_path / "unsafe-windows.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr(r"..\\outside.txt", "not allowed")
+    with pytest.raises(b.BuildError, match="Ruta no permitida"):
+        b.safe_extract_zip(archive, tmp_path / "extract-windows")
