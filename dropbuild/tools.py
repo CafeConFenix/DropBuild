@@ -188,7 +188,7 @@ def ensure_maven(log, status):
         tmp = TOOLS / "_mvn"
         shutil.rmtree(tmp, ignore_errors=True)
         with zipfile.ZipFile(z) as zf:
-            safe_extract_zip(zf, tmp, max_uncompressed=4 * 1024**3)
+            safe_extract_zip(z, tmp, max_uncompressed=4 * 1024**3)
         shutil.rmtree(home, ignore_errors=True)
         shutil.move(str(next(tmp.iterdir())), str(home))
         shutil.rmtree(tmp, ignore_errors=True)
