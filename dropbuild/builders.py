@@ -93,7 +93,7 @@ def sync(src, dst):
             keep.add(d)
             try:
                 st = s.stat()
-                if not d.exists() or d.stat().st_size != st.st_size or int(d.stat().st_mtime) != int(st.st_mtime):
+                if not d.exists() or d.stat().st_size != st.st_size or d.stat().st_mtime_ns != st.st_mtime_ns:
                     shutil.copy2(s, d)
             except OSError:
                 pass
@@ -113,8 +113,7 @@ def prepare(ctx):
     if src.is_file() and src.suffix.lower() == ".zip":
         ctx.log(f"Descomprimiendo {src.name}...")
         tmp = Path(tempfile.mkdtemp(prefix="cu_"))
-        with zipfile.ZipFile(src) as z:
-            z.extractall(tmp)
+        safe_extract_zip(src, tmp)
         srcroot = tmp
     elif src.is_dir():
         srcroot = src
