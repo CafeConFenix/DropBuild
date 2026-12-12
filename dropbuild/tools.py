@@ -1,5 +1,5 @@
 """Download and install missing compilers/toolchains automatically."""
-import os, sys, re, glob, shutil, zipfile, secrets, urllib.request, urllib.parse
+import os, sys, re, glob, shutil, zipfile, secrets, urllib.request, urllib.parse, tempfile
 from pathlib import Path
 from .common import *
 
@@ -321,9 +321,10 @@ def ensure_keystore(log):
     pw = secrets.token_urlsafe(12).replace("-", "x").replace("_", "y")
     keytool = Path(os.environ["JAVA_HOME"]) / "bin" / "keytool"
     log("🔑 Creando tu clave de firma de APK (solo la primera vez)...")
-    run(f'"{keytool}" -genkeypair -keystore "{KEYSTORE}" -alias compiladoruniversal -keyalg RSA '
-        f'-keysize 2048 -validity 10000 -storepass {pw} -keypass {pw} '
-        f'-dname "CN=DropBuild, O=Local, C=US"', None, log)
+    run(f'"{keytool}" -genkeypair -keystore "{KEYSTORE}" -alias dropbuild -keyalg RSA '
+        f'-keysize 2048 -validity 10000 -storepass:env DROPBUILD_KEYSTORE_PASS '
+        f'-keypass:env DROPBUILD_KEYSTORE_PASS -dname "CN=DropBuild, O=Local, C=US"',
+        None, log, env={"DROPBUILD_KEYSTORE_PASS": pw})
     cfg["ks_pass"] = pw
     save_json(CFG, cfg)
     log(f"   Clave guardada en {KEYSTORE}  (guarda una copia: sin ella no podrás actualizar tus apps)")
@@ -345,10 +346,23 @@ def sign_apk(apk, log, status):
     zipalign = bt / ("zipalign.exe" if IS_WIN else "zipalign")
     apksigner = bt / ("apksigner.bat" if IS_WIN else "apksigner")
     run(f'"{zipalign}" -f -p 4 "{apk}" "{aligned}"', None, log)
-    run(f'"{apksigner}" sign --ks "{ks}" --ks-pass pass:{pw} --key-pass pass:{pw} --out "{final}" "{aligned}"',
-        None, log)
-    aligned.unlink(missing_ok=True)
-    Path(str(final) + ".idsig").unlink(missing_ok=True)
+    password_file = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", prefix="dropbuild-",
+                                         suffix=".pass", dir=BASE, delete=False) as secret:
+            secret.write(pw)
+            password_file = Path(secret.name)
+        try:
+            os.chmod(password_file, 0o600)
+        except OSError:
+            pass
+        run(f'"{apksigner}" sign --ks "{ks}" --ks-pass "file:{password_file}" '
+            f'--key-pass "file:{password_file}" --out "{final}" "{aligned}"', None, log)
+    finally:
+        if password_file:
+            password_file.unlink(missing_ok=True)
+        aligned.unlink(missing_ok=True)
+
     return final
 
 
