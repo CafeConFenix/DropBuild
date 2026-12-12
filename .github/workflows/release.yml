@@ -5,6 +5,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (must match the versions in the project files)"
+        required: true
+        default: "v2.0.0"
 
 permissions:
   contents: write
@@ -13,6 +19,8 @@ jobs:
   test:
     name: Test release source
     runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +29,7 @@ jobs:
       - name: Verify tag and project versions
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:RELEASE_TAG
           $module = Get-Content dropbuild/__init__.py -Raw
           $project = Get-Content pyproject.toml -Raw
           if ($tag -notmatch '^v(\d+\.\d+\.\d+)$') { throw "Invalid release tag: $tag" }
@@ -41,6 +49,8 @@ jobs:
     name: Build Windows executable
     needs: test
     runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,6 +78,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: main
           files: |
             dist/DropBuild.exe
             dist/SHA256SUMS.txt
