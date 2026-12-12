@@ -1,5 +1,5 @@
 """Download and install missing compilers/toolchains automatically."""
-import os, sys, re, glob, shutil, zipfile, secrets, urllib.request
+import os, sys, re, glob, shutil, zipfile, secrets, urllib.request, urllib.parse
 from pathlib import Path
 from .common import *
 
@@ -53,23 +53,43 @@ def ensure_cmd(cmd, pkg, nice, log, status, override=None):
     log(f"✔ {nice} instalado")
 
 
-def download(url, dest, log):
+def download(url, dest, log, max_bytes=2 * 1024**3, timeout=30):
+    """Download an HTTPS asset with a timeout, size cap and atomic destination update."""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise BuildError("Solo se permiten descargas HTTPS desde una URL válida.")
+    dest = Path(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
     log(f"⬇ Descargando {url}")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req) as r, open(dest, "wb") as f:
-        total = int(r.headers.get("Content-Length", 0))
-        done = last = 0
-        while True:
-            if STATE["cancel"]:
-                raise BuildError("Cancelado por el usuario")
-            b = r.read(1 << 20)
-            if not b:
-                break
-            f.write(b)
-            done += len(b)
-            if total and done * 100 // total >= last + 10:
-                last = done * 100 // total
-                log(f"   {last}%")
+    req = urllib.request.Request(url, headers={"User-Agent": "DropBuild/2"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            final = urllib.parse.urlsplit(response.geturl())
+            if final.scheme != "https":
+                raise BuildError("La descarga redirigió a una URL que no usa HTTPS.")
+            total = int(response.headers.get("Content-Length", 0))
+            if total > max_bytes:
+                raise BuildError(f"La descarga supera el límite permitido ({max_bytes} bytes).")
+            done = last = 0
+            with open(part, "wb") as f:
+                while True:
+                    if STATE["cancel"]:
+                        raise BuildError("Cancelado por el usuario")
+                    block = response.read(1 << 20)
+                    if not block:
+                        break
+                    done += len(block)
+                    if done > max_bytes:
+                        raise BuildError(f"La descarga supera el límite permitido ({max_bytes} bytes).")
+                    f.write(block)
+                    if total and done * 100 // total >= last + 10:
+                        last = done * 100 // total
+                        log(f"   {last}%")
+        os.replace(part, dest)
+    except Exception:
+        part.unlink(missing_ok=True)
+        raise
 
 
 # ---------------------------------------------------------------- Python
@@ -168,7 +188,7 @@ def ensure_maven(log, status):
         tmp = TOOLS / "_mvn"
         shutil.rmtree(tmp, ignore_errors=True)
         with zipfile.ZipFile(z) as zf:
-            zf.extractall(tmp)
+            safe_extract_zip(zf, tmp, max_uncompressed=4 * 1024**3)
         shutil.rmtree(home, ignore_errors=True)
         shutil.move(str(next(tmp.iterdir())), str(home))
         shutil.rmtree(tmp, ignore_errors=True)
@@ -259,7 +279,7 @@ def ensure_android_sdk(log, status):
             tmp = TOOLS / "_cmd"
             shutil.rmtree(tmp, ignore_errors=True)
             with zipfile.ZipFile(z) as zf:
-                zf.extractall(tmp)
+                safe_extract_zip(zf, tmp, max_uncompressed=4 * 1024**3)
             latest.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(tmp / "cmdline-tools"), str(latest))
             shutil.rmtree(tmp, ignore_errors=True)
