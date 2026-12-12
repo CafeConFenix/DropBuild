@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag like v2.0.0 and a ready-to-run DropBuild.exe is attached to the GitHub release.
+# Push a tag matching the versions in dropbuild/__init__.py and pyproject.toml,
+# for example v2.0.0. Tests run before the executable is packaged or published.
 on:
   push:
     tags: ["v*"]
@@ -9,18 +10,65 @@ permissions:
   contents: write
 
 jobs:
-  windows-exe:
+  test:
+    name: Test release source
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install --upgrade pip pyinstaller -r requirements.txt
-      - run: >
-          pyinstaller --noconfirm --clean --onefile --noconsole
-          --name DropBuild --icon assets/icon.ico --collect-all tkinterdnd2 main.py
-      - uses: softprops/action-gh-release@v2
+      - name: Verify tag and project versions
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $module = Get-Content dropbuild/__init__.py -Raw
+          $project = Get-Content pyproject.toml -Raw
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)$') { throw "Invalid release tag: $tag" }
+          $version = $Matches[1]
+          if ($module -notmatch "__version__.*$version") { throw "dropbuild/__init__.py version does not match $tag" }
+          if ($project -notmatch "(?m)^version\s*=.*$version") { throw "pyproject.toml version does not match $tag" }
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest pyinstaller
+      - name: Compile Python sources
+        run: python -m compileall -q main.py dropbuild
+      - name: Run automated tests
+        run: python -m pytest -q
+
+  build-windows:
+    name: Build Windows executable
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          files: dist/DropBuild.exe
+          python-version: "3.12"
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: Build executable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onefile --noconsole
+          --name DropBuild --icon assets/icon.ico --collect-all tkinterdnd2 main.py
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          $exe = "dist/DropBuild.exe"
+          if (!(Test-Path $exe)) { throw "PyInstaller did not create $exe" }
+          $file = Get-Item $exe
+          if ($file.Length -lt 1000000) { throw "Executable is unexpectedly small ($($file.Length) bytes)" }
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  DropBuild.exe" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+          Write-Host "DropBuild.exe size: $($file.Length) bytes"
+          Write-Host "SHA-256: $hash"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/DropBuild.exe
+            dist/SHA256SUMS.txt
           generate_release_notes: true
