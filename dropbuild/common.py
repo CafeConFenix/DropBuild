@@ -1,5 +1,6 @@
 """Shared helpers: paths, command execution and configuration."""
-import os, sys, re, json, subprocess
+import os, sys, re, json, subprocess, zipfile
+from pathlib import PurePosixPath
 from pathlib import Path
 
 from . import __version__ as VERSION
