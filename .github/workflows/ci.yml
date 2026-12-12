@@ -29,3 +29,10 @@ jobs:
         run: python -m compileall -q main.py dropbuild
       - name: Run tests
         run: python -m pytest -q
+      - name: Build Windows executable (packaging smoke test)
+        if: runner.os == 'Windows' && matrix.python == '3.12'
+        run: |
+          python -m pip install pyinstaller
+          python -m PyInstaller --noconfirm --clean --onefile --noconsole --name DropBuild --icon assets/icon.ico --collect-all tkinterdnd2 main.py
+          if (!(Test-Path "dist/DropBuild.exe")) { throw "PyInstaller did not create DropBuild.exe" }
+          if ((Get-Item "dist/DropBuild.exe").Length -lt 1000000) { throw "Packaged executable is unexpectedly small" }
