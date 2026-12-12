@@ -63,7 +63,7 @@ def safe_extract_zip(archive, destination, max_uncompressed=2 * 1024**3, max_ent
         if len(infos) > max_entries:
             raise BuildError(f"El ZIP contiene demasiados archivos ({len(infos)}).")
         for info in infos:
-            member = PurePosixPath(info.filename.replace("\\\\", "/"))
+            member = PurePosixPath(info.filename.replace("\\", "/"))
             if member.is_absolute() or ".." in member.parts or (member.parts and ":" in member.parts[0]):
                 raise BuildError(f"Ruta no permitida dentro del ZIP: {info.filename}")
             if ((info.external_attr >> 16) & 0o170000) == 0o120000:
