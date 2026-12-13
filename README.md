@@ -19,8 +19,8 @@ It is **not a universal compiler** and it cannot guarantee that every project, f
 
 - Early-stage project; expect rough edges and incomplete framework coverage.
 - Windows is the primary platform. Automatic installation of many toolchains uses Windows Package Manager (winget).
-- The automated test suite checks project detection and core build-engine behaviour. It does **not** prove that every supported toolchain or target can produce a working application.
-- The first Windows release, [v2.0.0](https://github.com/CafeConFenix/DropBuild/releases/tag/v2.0.0), is available with a standalone `DropBuild.exe` and SHA-256 checksum.
+- The automated test suite checks project detection and core build-engine behaviour. It does **not** prove that every supported toolchain or target can produce a working application. Version 2.0.1 also fixes the fresh Android SDK command-line tools ZIP extraction path; this is a code-level fix, not an end-to-end validation of every Android toolchain.
+- The latest Windows release, [v2.0.1](https://github.com/CafeConFenix/DropBuild/releases/tag/v2.0.1), is available with a standalone `DropBuild.exe` and SHA-256 checksum.
 - The interface and build log are currently in Spanish.
 
 ## Features
@@ -41,7 +41,7 @@ Some build routines attempt limited automatic recovery for known toolchain error
 
 ### Download a release
 
-Download [`DropBuild.exe` v2.0.0](https://github.com/CafeConFenix/DropBuild/releases/download/v2.0.0/DropBuild.exe) from GitHub Releases and run it on Windows. The [release page](https://github.com/CafeConFenix/DropBuild/releases/tag/v2.0.0) also provides the SHA-256 checksum. This executable is not code-signed, so Windows SmartScreen or antivirus software may show a warning.
+Download [`DropBuild.exe` v2.0.1](https://github.com/CafeConFenix/DropBuild/releases/download/v2.0.1/DropBuild.exe) from GitHub Releases and run it on Windows. The [release page](https://github.com/CafeConFenix/DropBuild/releases/tag/v2.0.1) also provides the SHA-256 checksum. This executable is not code-signed, so Windows SmartScreen or antivirus software may show a warning.
 
 ### Build from source (Windows)
 
