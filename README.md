@@ -20,7 +20,7 @@ It is **not a universal compiler** and it cannot guarantee that every project, f
 - Early-stage project; expect rough edges and incomplete framework coverage.
 - Windows is the primary platform. Automatic installation of many toolchains uses Windows Package Manager (winget).
 - The automated test suite checks project detection and core build-engine behaviour. It does **not** prove that every supported toolchain or target can produce a working application.
-- No prebuilt binary is promised until a GitHub Release has been successfully built and published. Check [Releases](https://github.com/CafeConFenix/DropBuild/releases) for available downloads.
+- The first Windows release, [v2.0.0](https://github.com/CafeConFenix/DropBuild/releases/tag/v2.0.0), is available with a standalone `DropBuild.exe` and SHA-256 checksum.
 - The interface and build log are currently in Spanish.
 
 ## Features
@@ -41,7 +41,7 @@ Some build routines attempt limited automatic recovery for known toolchain error
 
 ### Download a release
 
-If a release is available, download `DropBuild.exe` from the [GitHub Releases page](https://github.com/CafeConFenix/DropBuild/releases). Run it on Windows.
+Download [`DropBuild.exe` v2.0.0](https://github.com/CafeConFenix/DropBuild/releases/download/v2.0.0/DropBuild.exe) from GitHub Releases and run it on Windows. The [release page](https://github.com/CafeConFenix/DropBuild/releases/tag/v2.0.0) also provides the SHA-256 checksum. This executable is not code-signed, so Windows SmartScreen or antivirus software may show a warning.
 
 ### Build from source (Windows)
 
@@ -175,7 +175,7 @@ tests/                   Automated engine tests
 
 Every push to `main` and every pull request runs Python compilation checks and the automated test suite on Windows and Ubuntu, using Python 3.9 and 3.12.
 
-To publish a release, push a version tag matching the version in `dropbuild/__init__.py` and `pyproject.toml`, for example `v2.0.0`. The Release workflow runs the tests, builds the Windows executable with PyInstaller, checks the output and attaches the executable and SHA-256 checksum to the GitHub Release. A release is available only after that workflow succeeds.
+To publish a release, push a version tag matching the version in `dropbuild/__init__.py` and `pyproject.toml`, or run the [Release workflow](https://github.com/CafeConFenix/DropBuild/actions/workflows/release.yml) manually with the matching tag. The workflow runs the tests, builds the Windows executable with PyInstaller, checks the output and attaches the executable and SHA-256 checksum to the GitHub Release. A release is available only after that workflow succeeds.
 
 ## Contributing
 
