@@ -7,6 +7,9 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab.svg">
   <img alt="Windows first" src="https://img.shields.io/badge/platform-Windows%20first-0078d4.svg">
+  <a href="https://github.com/CafeConFenix/DropBuild/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/CafeConFenix/DropBuild?label=latest%20release"></a>
+  <img alt="Downloads" src="https://img.shields.io/github/downloads/CafeConFenix/DropBuild/total?label=downloads">
+  <img alt="Stars" src="https://img.shields.io/github/stars/CafeConFenix/DropBuild?style=flat&label=stars">
 </p>
 
 # DropBuild
@@ -41,7 +44,7 @@ Some build routines attempt limited automatic recovery for known toolchain error
 
 ### Download a release
 
-Download [`DropBuild.exe` v2.0.1](https://github.com/CafeConFenix/DropBuild/releases/download/v2.0.1/DropBuild.exe) from GitHub Releases and run it on Windows. The [release page](https://github.com/CafeConFenix/DropBuild/releases/tag/v2.0.1) also provides the SHA-256 checksum. This executable is not code-signed, so Windows SmartScreen or antivirus software may show a warning.
+Download the [latest `DropBuild.exe`](https://github.com/CafeConFenix/DropBuild/releases/latest/download/DropBuild.exe) from GitHub Releases and run it on Windows. The [latest release page](https://github.com/CafeConFenix/DropBuild/releases/latest) provides the matching SHA-256 checksum. This executable is not code-signed, so Windows SmartScreen or antivirus software may show a warning.
 
 ### Build from source (Windows)
 
