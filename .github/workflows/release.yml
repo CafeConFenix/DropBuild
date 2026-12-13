@@ -1,7 +1,7 @@
 name: Release
 
-# Push a tag matching the versions in dropbuild/__init__.py and pyproject.toml,
-# for example v2.0.0. Tests run before the executable is packaged or published.
+# Push a tag matching the versions in dropbuild/__init__.py and pyproject.toml.
+# Tests run before the executable is packaged or published.
 on:
   push:
     tags: ["v*"]
@@ -10,7 +10,7 @@ on:
       tag:
         description: "Release tag (must match the versions in the project files)"
         required: true
-        default: "v2.0.0"
+        default: "v2.0.1"
 
 jobs:
   test:
@@ -22,6 +22,8 @@ jobs:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -54,6 +56,8 @@ jobs:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
