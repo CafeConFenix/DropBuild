@@ -12,13 +12,12 @@ on:
         required: true
         default: "v2.0.0"
 
-permissions:
-  contents: write
-
 jobs:
   test:
     name: Test release source
     runs-on: windows-latest
+    permissions:
+      contents: read
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -49,6 +48,8 @@ jobs:
     name: Build Windows executable
     needs: test
     runs-on: windows-latest
+    permissions:
+      contents: write
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
