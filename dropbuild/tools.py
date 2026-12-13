@@ -278,8 +278,7 @@ def ensure_android_sdk(log, status):
             download(f"https://dl.google.com/android/repository/commandlinetools-{plat}-11076708_latest.zip", z, log)
             tmp = TOOLS / "_cmd"
             shutil.rmtree(tmp, ignore_errors=True)
-            with zipfile.ZipFile(z) as zf:
-                safe_extract_zip(zf, tmp, max_uncompressed=4 * 1024**3)
+            safe_extract_zip(z, tmp, max_uncompressed=4 * 1024**3)
             latest.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(tmp / "cmdline-tools"), str(latest))
             shutil.rmtree(tmp, ignore_errors=True)
