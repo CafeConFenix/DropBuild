@@ -125,7 +125,7 @@ When APK signing is enabled, DropBuild creates a local keystore under:
 %LOCALAPPDATA%\DropBuild\apk-signing.jks
 ```
 
-The signing password is stored in the local DropBuild configuration. Treat both the keystore and configuration as secrets, keep a secure backup, and never commit or share them. Losing the keystore means you may not be able to publish updates signed with the same key. Do not enable signing for projects or environments you do not trust.
+The signing password is currently stored in plaintext in the local DropBuild configuration. Treat both the keystore and configuration as secrets, keep a secure backup, and never commit or share them. Do not use a production signing key with this experimental feature. Losing the keystore means you may not be able to publish updates signed with the same key. Do not enable signing for projects or environments you do not trust.
 
 ## Data locations
 
@@ -140,7 +140,7 @@ The signing password is stored in the local DropBuild configuration. Treat both 
 ## Security
 
 - **Only build projects you trust.** Build tools execute project-controlled scripts, such as npm lifecycle scripts, Gradle tasks, Cargo build scripts and CMake configuration.
-- Toolchain installers download software from upstream vendors and package repositories. Verify sources and review prompts before installing.
+- Toolchain installers download software from upstream vendors and package repositories over HTTPS. DropBuild does not independently verify a vendor checksum or signature for every downloaded archive; verify the source and review installer prompts before proceeding.
 - ZIP files and projects can be large and may consume substantial disk space.
 - The APK signing key and its password are sensitive local data. Back them up securely; do not upload them to issues or logs.
 - PyInstaller executables can trigger antivirus false positives. Users should verify the source and release checksums before running downloads.
